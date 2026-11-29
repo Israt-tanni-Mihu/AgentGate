@@ -39,6 +39,23 @@ jobs:
       - name: Verify (compile, unit + integration tests, ArchUnit)
         run: ./mvnw -B verify
 
+  # QA4 as its own visible check. The test simulates the policy-store outage (OutageTestConfig) against a real
+  # Testcontainers Postgres; the "really stop the container" version is scripts/qa4-failsafe-demo.sh (run locally).
+  qa4-failsafe:
+    name: QA4 fail-safe (policy store unreachable)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+      - name: Run QA4 fail-safe integration test
+        run: ./mvnw -B -pl gateway test -Dtest=PolicyStoreFailSafeIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+
   docker-build:
     name: Docker images build
     runs-on: ubuntu-latest
