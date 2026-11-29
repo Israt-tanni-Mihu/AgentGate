@@ -30,6 +30,10 @@ spring:
 
 server:
   port: 8080
+  # "framework" = trust X-Forwarded-Host/-Proto, needed behind a reverse proxy or tunnel (e.g. cloudflared)
+  # so OAuth metadata and Swagger show the public https URL. Off by default: when clients reach port 8080
+  # directly they could fake these headers.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
 
 management:
   endpoints:
