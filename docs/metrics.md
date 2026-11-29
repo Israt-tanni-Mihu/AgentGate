@@ -18,5 +18,5 @@ Prometheus names: dots become `_`, counters get `_total`, timers become `_second
 
 Logs: in the `docker` profile one JSON object per line (`timestamp`, `level`, `logger`, `message`, `thread_name`, and the MDC
 fields `callId`, `agentId`). `callId` is the same id as the `X-Call-Id` header and the audit record. In `local` the line shows
-`[callId]` after the level. Tracing (`traceId`/`spanId`) is not wired yet; once a tracing bridge is added, Boot puts both into
-the same MDC and they appear without code changes.
+`[callId]` after the level. Tracing (Micrometer + Brave) gives every request a `traceId`/`spanId`; Boot puts both into
+the same MDC, so they appear as JSON fields (docker) and as `[traceId-spanId]` (local) with no code changes. Nothing is exported.

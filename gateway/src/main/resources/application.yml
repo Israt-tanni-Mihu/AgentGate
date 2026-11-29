@@ -41,6 +41,9 @@ management:
       show-components: always   # QA4: shows policyStore = UP or STALE (details stay hidden)
       probes:
         enabled: true   # adds /actuator/health/liveness and /readiness
+  tracing:
+    sampling:
+      probability: 1.0   # C4: every request gets traceId/spanId in its logs (nothing is exported, so this is cheap)
 
 springdoc:
   swagger-ui:

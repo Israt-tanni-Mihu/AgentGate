@@ -63,8 +63,21 @@ Find it with: `docker logs agentgate-gateway | grep <callId>`; the audit record 
 
 ## Not done
 * agent-sim keeps plain console output (it is a human-readable demo script, not a service).
-* No `traceId`/`spanId`: tracing is not wired in the gateway yet.
+* ~~No `traceId`/`spanId`~~ — done 2026-11-29, see "Update: tracing" below. Still open: traces are not exported (no Zipkin/Tempo).
 * `agentgate_approvals_pending` counts held calls of this instance in memory, not rows in the database.
+
+## Update: tracing (2026-11-29)
+Added `spring-boot-micrometer-tracing-brave` + `micrometer-tracing-bridge-brave`, `management.tracing.sampling.probability: 1.0`.
+Test: `./mvnw -pl gateway test -Dtest=TracingLogIntegrationTest`. Captured lines from that run:
+
+Text (default/local):
+```
+INFO [9d19f275-6f65-48dc-9cce-36f07f474cf1] ... [6b0c4292d6b0c10ff4e8fef646243ee2-f2f39ebb17a82ba4] c.a.gateway.pipeline.CallPipeline : call finished tool=getCustomer decision=ALLOWED step=PolicyStep rule=support-own-customer-only status=200 latencyMs=207
+```
+JSON (same test with `-Dlogging.structured.format.console=logstash`):
+```
+{"@timestamp":"2026-11-29T21:20:27.1660354+06:00","@version":"1","message":"call finished tool=getCustomer decision=ALLOWED step=PolicyStep rule=support-own-customer-only status=200 latencyMs=236","logger_name":"com.agentgate.gateway.pipeline.CallPipeline","thread_name":"main","level":"INFO","level_value":20000,"traceId":"6b0c42ba7b671f72b72f606501acf727","spanId":"eadb1188302d31e5","callId":"6333227c-a930-4d1c-8045-228226c8cbec","agentId":"support-bot"}
+```
 
 ## Metric reference
 (copy of docs/metrics.md at this date)
@@ -89,6 +102,6 @@ Prometheus names: dots become `_`, counters get `_total`, timers become `_second
 
 Logs: in the `docker` profile one JSON object per line (`timestamp`, `level`, `logger`, `message`, `thread_name`, and the MDC
 fields `callId`, `agentId`). `callId` is the same id as the `X-Call-Id` header and the audit record. In `local` the line shows
-`[callId]` after the level. Tracing (`traceId`/`spanId`) is not wired yet; once a tracing bridge is added, Boot puts both into
-the same MDC and they appear without code changes.
+`[callId]` after the level. Tracing (Micrometer + Brave) gives every request a `traceId`/`spanId`; Boot puts both into
+the same MDC, so they appear as JSON fields (docker) and as `[traceId-spanId]` (local) with no code changes. Nothing is exported.
 
